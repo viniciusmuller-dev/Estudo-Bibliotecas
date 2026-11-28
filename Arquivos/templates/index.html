@@ -4,62 +4,117 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Painel de Cursos</title>
+    <title>Consulta Matrículas</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.min.css">
     <style>
-        body {
-            font-family: Arial, sans-serif;               
-            background-color: #0d694e;
-            margin: 40px;
+        th {
+            white-space: nowrap;
+            padding: 10px 14px;
+            text-align: left;
         }
-        h1{
-            color: white;
-        }
-        button {
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-        li {
-            background-color: white;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 6px;
-            border-left: 5px solid #2563eb;
+        td{
+            padding: 10px 14px;
         }
     </style>
 </head>
 <body>
-    <h1>Painel de Cursos</h1>
-    <button onclick="carregarCursos()">Carregar Dados</button>
-    
-    <ul id = "lista_cursos"></ul>
+    <h1>Consulta Matrículas</h1>
+    <div>
+        <label for="input_aluno">Aluno:</label>
+        <input type="text" id ="input_aluno" name="aluno" placeholder="Fulano">
+        <label for="input_curso">Curso:</label>
+        <input type="text" id ="input_curso" name="curso" placeholder="Técnico em Administração">
+        <label for="input_turno">Turno:</label>
+        <select id="input_turno" name="turno">
+            <option value="">Todos</option>
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noite">Noite</option>
+        </select>
+        <label for="input_situacao">Situação:</label>
+        <select id="input_situacao" name="situacao">
+            <option value="">Todos</option>
+            <option value="CURSANDO">Cursando</option>
+            <option value="CONCLUÍDO">Concluído</option>
+            <option value="EVADIDO">Evadido</option>
+        </select>
+    </div>
+    <button onclick="limparCampos()">Limpar Campos</button>
+    <button onclick="realizarBusca()">Realizar Busca</button>
+    <div id="status"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Aluno</th>
+                <th>Responsável</th>
+                <th>Curso</th>
+                <th>Turno</th>
+                <th>Situação</th>
+                <th>Mensalidade</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody id="resultados-body"></tbody>
+    </table>
     
     <script>
-        function carregarCursos(){
+        function limparCampos(){
+            document.getElementById("input_aluno").value = "";
+            document.getElementById("input_curso").value = "";
+            document.getElementById("input_turno").value = "";
+            document.getElementById("input_situacao").value = "";
+            document.getElementById("status").textContent = "";
+            document.getElementById("resultados-body").innerHTML = ""
+        }
+        function realizarBusca(){
+            const aluno = document.getElementById("input_aluno").value;
+            const curso = document.getElementById("input_curso").value;
+            const turno = document.getElementById("input_turno").value;
+            const situacao = document.getElementById("input_situacao").value;
 
-            fetch("/cursos")
+            const params = new URLSearchParams();
+            if (aluno.trim() !== ""){
+                params.append("aluno", aluno.trim());
+            }
+            if (curso.trim() !== ""){
+                params.append("curso", curso.trim());
+            }
+            if (turno.trim() !== ""){
+                params.append("turno", turno.trim());
+            }
+            if (situacao.trim() !== ""){
+                params.append("situacao", situacao.trim());
+            }
+
+            const queryString = params.toString();
+            const url = queryString ? `/matriculas?${queryString}` : "/matriculas";
+    
+            fetch(url)
                 
                 .then(resposta => resposta.json())
                 .then(dados => {
+                    document.getElementById("resultados-body").innerHTML = ""
+                    document.getElementById("status").textContent = "Busca finalizada!";
 
-                    const lista = document.getElementById("lista_cursos");
-                    lista.innerHTML = "";
-                    
-                    dados.forEach(item => {
-                    
-                        const li = document.createElement("li");
-                        li.textContent = `${item.curso} - Alunos: ${item.alunos_ativos}`;                        
-                        lista.appendChild(li);
-                    
+                    dados.forEach(item=> {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${item.matricula_id}</td>
+                            <td>${item.aluno}</td>
+                            <td>${item.responsavel}</td>
+                            <td>${item.curso}</td>
+                            <td>${item.turno}</td>
+                            <td>${item.situacao}</td>
+                            <td>${item.mensalidade}</td>
+                            <td>${item.data_matricula}</td>
+                        `;
+                        document.getElementById("resultados-body").appendChild(tr);
                     });
                 })
+                .catch(error =>{
+                    document.getElementById("status").textContent = "Erro ao buscar matrículas";
+                });
         }
     </script>
 </body>
