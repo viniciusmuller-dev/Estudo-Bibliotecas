@@ -22,12 +22,12 @@ A interface consome essa API usando `fetch()` e manipula o DOM para exibir os da
 
 ## 3. Arquitetura e Fluxo de Dados
 
-3.1 **Tratamento(`Pandas + Mathplotlib`):** Um arquivo .csv é tratado utilizando Pandas, então o código utiliza o Matplotlib para gerar gráficos baseados nos dados tratados, e então salva esses dados um arquivo escola.db.
-3.2 **Persistência (`escola.db`):** O script `EstudoSQL.py` lê o arquivo CSV tratado e estrutura a tabela `matriculas` dentro do banco relacional SQLite (`escola.db`), preparando os registros para consultas filtradas.
-3.3 **API (`Api.py`):**
+- 3.1 **Tratamento(`Pandas + Matplotlib`):** Um arquivo .csv é tratado utilizando Pandas, então o código utiliza o Matplotlib para gerar gráficos baseados nos dados tratados, e então salva esses dados um arquivo escola.db.
+- 3.2 **Persistência (`escola.db`):** O script `EstudoSQL.py` lê o arquivo CSV tratado e estrutura a tabela `matriculas` dentro do banco relacional SQLite (`escola.db`), preparando os registros para consultas filtradas.
+- 3.3 **API (`Api.py`):**
    - Rota `/` -> Renderiza a tela principal (`index.html`).
    - Rota `/matriculas` -> Executa uma query no SQLite e retorna os dados em JSON com base nos filtros aplicados pelo frontend.
-3.4 **Frontend (`index.html`):** O frontend conta com opcões de filtros apicáveis sobre a busca no banco de dados, além de um container status e um botão para limpar os filtros e a consulta resultante. Ao apertar o botão `Realizar Busca` o frontend alimenta o backen com os filtros da busca, então, uma função em JavaScript realiza o `fetch(URL)`, pegano o JSON enviado pela API e apresentando a consulta em um formato tabela com as múltiplas colunas do banco de dados.
+- 3.4 **Frontend (`index.html`):** O frontend conta com opcões de filtros aplicáveis sobre a busca no banco de dados, além de um container status e um botão para limpar os filtros e a consulta resultante. Ao apertar o botão `Realizar Busca` o frontend alimenta o backend com os filtros da busca, então, uma função em JavaScript realiza o `fetch(URL)`, pegando o JSON enviado pela API e apresentando a consulta em um formato tabela com as múltiplas colunas do banco de dados.
 
 ---
 
